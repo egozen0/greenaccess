@@ -1,0 +1,54 @@
+GreenAccess – Overpass Turbo sorguları
+Kaynak: OpenStreetMap (© OpenStreetMap katkıcıları, ODbL)
+Araç: https://overpass-turbo.eu  →  Dışa Aktar → GeoJSON → download
+İndirme tarihi: 11.12.2026
+
+Çalışma alanı: Abbasağa Mahallesi + sınır komşuları (Türkali, Cihannüma, Dikilitaş, Yıldız)
+Veri indirme kutusu (bbox): 41.0356, 28.9916, 41.0665, 29.0328
+  = 5 mahallenin dış sınırı + her yönde ~600 m pay (kenar etkisini önlemek için)
+
+---------------------------------------------------------------------
+1) mahalleler.geojson  – Beşiktaş'ın 23 mahalle sınırı
+---------------------------------------------------------------------
+[out:json][timeout:120];
+area["name"="Beşiktaş"]["boundary"="administrative"]["admin_level"="6"]->.ilce;
+rel(area.ilce)["boundary"="administrative"]["admin_level"="8"];
+(._;>;);
+out body;
+
+---------------------------------------------------------------------
+2) yesil_alanlar.geojson  – park, bahçe, oyun alanı, çim, koru vb.
+---------------------------------------------------------------------
+[out:json][timeout:120][bbox:41.0356,28.9916,41.0665,29.0328];
+(
+  nwr["leisure"~"^(park|garden|playground|nature_reserve|recreation_ground|dog_park)$"];
+  nwr["landuse"~"^(grass|recreation_ground|village_green|forest|meadow|cemetery)$"];
+  nwr["natural"~"^(wood|scrub|grassland|heath)$"];
+);
+(._;>;);
+out body;
+
+---------------------------------------------------------------------
+3) binalar.geojson  – bina poligonları
+---------------------------------------------------------------------
+[out:json][timeout:180][bbox:41.0356,28.9916,41.0665,29.0328];
+(
+  way["building"];
+  rel["building"];
+);
+out geom;
+
+---------------------------------------------------------------------
+4) yollar.geojson  – yaya + araç yol ağı
+---------------------------------------------------------------------
+[out:json][timeout:180][bbox:41.0356,28.9916,41.0665,29.0328];
+way["highway"]["highway"!~"^(construction|proposed|abandoned|razed|platform|raceway|bus_stop|elevator|corridor|via_ferrata)$"];
+out geom;
+
+---------------------------------------------------------------------
+İndirilen obje sayıları
+---------------------------------------------------------------------
+mahalleler.geojson    : 23 mahalle poligonu (+ sınır çizgileri ve etiket noktaları)
+yesil_alanlar.geojson : 301 poligon + 28 nokta
+binalar.geojson       : 6.267 bina (6.263 Polygon + 4 MultiPolygon)
+yollar.geojson        : 2.937 yol parçası (2.931 LineString + 6 Polygon)

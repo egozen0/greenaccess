@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GreenAccess – Etkileşimli harita</title>
+<meta name="claude:search" content="Interactive Leaflet web map of park accessibility in five Beşiktaş quarters: hexagon cells coloured by walking or straight-line distance to the nearest public park, park pop-ups, buffers, buildings and a side panel with quarter statistics and charts. Bilingual Turkish/English map application.">
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/harita.css">
+<script>
+  (function () { var l = 'tr'; try { l = (location.hash === '#en' || location.hash === '#tr') ? location.hash.slice(1) : (localStorage.getItem('ga-lang') || 'tr'); } catch (e) {} document.documentElement.lang = l; })();
+</script>
+<style>
+  html[lang=tr] .en, html[lang=en] .tr { display: none !important; }
+  .ustbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .ustbar a { color: var(--vurgu); font-size: 13.5px; font-weight: 600; text-decoration: none; min-height: 36px; display: inline-flex; align-items: center; }
+  .dil { display: flex; border: 1px solid var(--cizgi); border-radius: 999px; overflow: hidden; }
+  .dil button { border: 0; background: transparent; min-width: 42px; min-height: 34px; font-weight: 600; cursor: pointer; color: var(--yazi-2); }
+  .dil button[aria-pressed=true] { background: var(--vurgu); color: #fff; }
+</style>
+</head>
+<body>
+  <div id="uygulama">
+    <aside id="panel">
+      <div class="ustbar">
+        <a href="index.html" id="anaLink">← <span class="tr">Ana sayfa</span><span class="en">Home</span></a>
+        <div class="dil" role="group" aria-label="Dil / Language">
+          <button type="button" data-l="tr">TR</button><button type="button" data-l="en">EN</button>
+        </div>
+      </div>
+      <header class="baslik">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#2e7d32"/><path d="M16 7c-5 4-7 8-7 11a7 7 0 0 0 14 0c0-3-2-7-7-11z" fill="#c8e6c9"/><path d="M16 12v14" stroke="#2e7d32" stroke-width="1.6"/></svg>
+        </div>
+        <div>
+          <h1>GreenAccess</h1>
+          <p><span class="tr">Web CBS tabanlı kentsel yeşil alan erişilebilirlik ve yeterlilik analizi</span><span class="en">Web GIS-based urban green space accessibility and adequacy analysis</span></p>
+        </div>
+      </header>
+
+      <section class="kontroller">
+        <label for="mahalleSec"><span class="tr">Mahalle seç</span><span class="en">Select quarter</span></label>
+        <select id="mahalleSec"></select>
+        <div class="anahtar" role="group" aria-label="Mesafe ölçütü / Distance measure">
+          <span><span class="tr">Mesafe ölçütü</span><span class="en">Distance measure</span></span>
+          <button class="secili" data-olcut="ag"><span class="tr">Yol ağı (yürüme)</span><span class="en">Network (walking)</span></button>
+          <button data-olcut="kus"><span class="tr">Kuş uçuşu</span><span class="en">Straight line</span></button>
+        </div>
+      </section>
+
+      <section id="kartlar" class="kartlar"></section>
+
+      <section class="grafik">
+        <h2><span class="tr">Erişim sınıfı dağılımı</span><span class="en">Access class distribution</span> <small id="olcutEtiket"></small></h2>
+        <p class="aciklama"><span class="tr">Yerleşim hücrelerinin (50 m altıgen) en yakın kamusal parka mesafeye göre dağılımı</span><span class="en">Residential cells (50 m hexagons) by distance to the nearest public park</span></p>
+        <div class="lejant-satir" id="erisimLejant"></div>
+        <div id="grafikErisim"></div>
+      </section>
+
+      <section class="grafik">
+        <h2><span class="tr">Kişi başı kamusal park alanı</span><span class="en">Public park area per person</span></h2>
+        <p class="aciklama"><span class="tr">Mahalle sınırı içindeki park alanı ÷ TÜİK 2025 nüfusu. Kesikli çizgi: 10 m²/kişi standardı</span><span class="en">Park area inside the quarter ÷ TÜİK 2025 population. Dashed line: 10 m²/person standard</span></p>
+        <div id="grafikKisiBasi"></div>
+      </section>
+
+      <details class="yontem">
+        <summary><span class="tr">Yöntem, veri ve sınırlılıklar</span><span class="en">Method, data and limitations</span></summary>
+        <ul class="tr">
+          <li><b>Veri:</b> OpenStreetMap (Overpass Turbo, 11.12.2026) – mahalle sınırları, yeşil alanlar, binalar, yollar. Nüfus: TÜİK ADNKS 2025.</li>
+          <li><b>Kamusal park:</b> <code>leisure=park / playground / recreation_ground / dog_park</code>. Saray ve kasır bahçeleri (ücretli/saatli giriş) analiz dışı.</li>
+          <li><b>Tampon:</b> Parklar çevresinde 300 m ve 500 m kuş uçuşu tampon (QGIS).</li>
+          <li><b>Yürüme mesafesi:</b> OSM yaya ağında, park sınırı boyunca 20 m aralıklı erişim noktalarından çok kaynaklı Dijkstra.</li>
+          <li><b>Yerleşim hücreleri:</b> 50 m altıgen grid; park, koru, mezarlık ve saray bahçesi içindekiler çıkarıldı.</li>
+          <li><b>Sınırlılıklar:</b> OSM binaları eksik; park girişleri yaklaşık; eğim dikkate alınmadı; kişi başı değerler mahalle sınırına duyarlı.</li>
+        </ul>
+        <ul class="en">
+          <li><b>Data:</b> OpenStreetMap (Overpass Turbo, 11.12.2026) – quarter boundaries, green areas, buildings, roads. Population: TÜİK ADNKS 2025.</li>
+          <li><b>Public park:</b> <code>leisure=park / playground / recreation_ground / dog_park</code>. Palace gardens (ticketed/time-limited) excluded.</li>
+          <li><b>Buffer:</b> 300 m and 500 m straight-line buffers around parks (QGIS).</li>
+          <li><b>Walking distance:</b> multi-source Dijkstra on the OSM pedestrian network from access points every 20 m along park edges.</li>
+          <li><b>Residential cells:</b> 50 m hexagon grid; cells inside parks, woods, cemeteries and palace gardens removed.</li>
+          <li><b>Limitations:</b> incomplete OSM buildings; approximate park gates; slope ignored; per-capita values depend on boundaries.</li>
+        </ul>
+      </details>
+      <footer><span class="tr">Veri</span><span class="en">Data</span> © OpenStreetMap (ODbL) · TÜİK · QGIS 3.44 · Leaflet · A. E. GÖZEN &amp; E. KARA</footer>
+    </aside>
+    <main id="harita" aria-label="Map"></main>
+  </div>
+  <div id="ipucu" class="ipucu" role="tooltip" hidden></div>
+
+  <script src="lib/leaflet/leaflet.js"></script>
+  <script src="data/mahalleler.js"></script>
+  <script src="data/yesil_alanlar.js"></script>
+  <script src="data/parklar.js"></script>
+  <script src="data/tampon_300.js"></script>
+  <script src="data/tampon_500.js"></script>
+  <script src="data/grid_erisim.js"></script>
+  <script src="data/binalar.js"></script>
+  <script src="data/yollar.js"></script>
+  <script src="data/ozet.js"></script>
+  <script src="js/harita.js"></script>
+</body>
+</html>

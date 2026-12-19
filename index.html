@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GreenAccess – Beşiktaş yeşil alan erişilebilirliği</title>
+<meta name="claude:search" content="Bilingual (Turkish/English) Web GIS project website about urban park accessibility and adequacy in five quarters of Beşiktaş, Istanbul. Visitors read the method, browse QGIS analysis maps, compare quarters with bar charts and open an interactive Leaflet map. Deep green design with large map imagery, like a university research project site.">
+<link rel="artifact-thumbnail" href="img/thumb.jpg">
+<meta name="description" content="GreenAccess: Web CBS tabanlı kentsel yeşil alan erişilebilirlik ve yeterlilik analizi – Abbasağa ve komşu mahalleler, Beşiktaş.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/site.css">
+<script>
+  /* dil seçimi sayfa çizilmeden önce uygulanır */
+  (function () { var l = 'tr'; try { l = (location.hash === '#en' || location.hash === '#tr') ? location.hash.slice(1) : (localStorage.getItem('ga-lang') || 'tr'); } catch (e) {} document.documentElement.lang = l; })();
+</script>
+</head>
+<body>
+
+<!-- ============ ÜST MENÜ ============ -->
+<style>
+  header.top { position: sticky; top: 0; z-index: 50; background: var(--forest); color: #fff; }
+  header.top .wrap { display: flex; align-items: center; gap: 22px; min-height: 64px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-family: var(--head); font-weight: 700; font-size: 20px; text-decoration: none; color: #fff; flex: none; }
+  .brand svg { width: 30px; height: 30px; }
+  nav.menu { display: flex; gap: 4px; overflow-x: auto; flex: 1; scrollbar-width: none; }
+  nav.menu a { flex: none; color: #d9e8dc; text-decoration: none; font-size: 14.5px; padding: 8px 10px; border-radius: 8px; }
+  nav.menu a:hover { background: rgba(255,255,255,.1); color: #fff; }
+  .dil { display: flex; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; overflow: hidden; flex: none; }
+  .dil button { background: transparent; color: #fff; border: 0; min-width: 44px; min-height: 36px; font-weight: 600; cursor: pointer; font-size: 13.5px; }
+  .dil button[aria-pressed=true] { background: var(--sun); color: #1a1a0f; }
+  @media (max-width: 900px) { nav.menu { display: none; } header.top .wrap { justify-content: space-between; } }
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#ust"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#2e7d32"/><path d="M16 6c-5.5 4.5-7.5 8.5-7.5 12a7.5 7.5 0 0 0 15 0c0-3.5-2-7.5-7.5-12z" fill="#c8e6c9"/><path d="M16 12v15" stroke="#12351f" stroke-width="1.8"/></svg>GreenAccess</a>
+    <nav class="menu" aria-label="Bölümler">
+      <a href="#proje"><span class="tr">Proje</span><span class="en">Project</span></a>
+      <a href="#alan"><span class="tr">Çalışma alanı</span><span class="en">Study area</span></a>
+      <a href="#yontem"><span class="tr">Veri ve yöntem</span><span class="en">Data &amp; method</span></a>
+      <a href="#analizler"><span class="tr">Analizler</span><span class="en">Analyses</span></a>
+      <a href="#sonuclar"><span class="tr">Sonuçlar</span><span class="en">Results</span></a>
+      <a href="#harita"><span class="tr">Web harita</span><span class="en">Web map</span></a>
+      <a href="#ekip"><span class="tr">Ekip</span><span class="en">Team</span></a>
+    </nav>
+    <div class="dil" role="group" aria-label="Dil / Language">
+      <button type="button" id="btnTr" data-l="tr">TR</button>
+      <button type="button" id="btnEn" data-l="en">EN</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<style>
+  .hero { background: var(--forest); color: #fff; padding: 56px 0 64px; }
+  .hero .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; align-items: center; }
+  .hero .eyebrow { color: #b9d8bf; font-size: 15px; margin-bottom: 14px; }
+  .hero h1 { font-size: clamp(38px, 5.2vw, 60px); font-weight: 700; }
+  .hero h1 em { font-style: normal; color: var(--sun); }
+  .hero .alt-baslik { font-size: 18.5px; color: #d6e6d9; margin: 18px 0 28px; max-width: 560px; }
+  .hero .butonlar { display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero .butonlar .line { color: #fff; }
+  .hero .rakamlar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 36px; border-top: 1px solid rgba(255,255,255,.2); padding-top: 22px; }
+  .hero .rakam b { display: block; font-family: var(--head); font-size: clamp(28px, 3.4vw, 40px); line-height: 1; color: #fff; }
+  .hero .rakam span { font-size: 13.5px; color: #c3dac7; display: block; margin-top: 6px; line-height: 1.4; }
+  .hero figure img { border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+  .hero figcaption { color: #b9d8bf; }
+  @media (max-width: 860px) { .hero .wrap { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<section class="hero" id="ust">
+  <div class="wrap">
+    <div>
+      <div class="eyebrow"><span class="tr">Web CBS ve Kartografya · Dönem projesi · Beşiktaş, İstanbul</span><span class="en">Web GIS and Cartography · Term project · Beşiktaş, Istanbul</span></div>
+      <h1><span class="tr">Parklar yakın, <em>ama yetmiyor.</em></span><span class="en">Parks are close, <em>but not enough.</em></span></h1>
+      <p class="alt-baslik"><span class="tr">GreenAccess, Abbasağa ve sınır komşusu dört mahallede kamusal parklara erişimi ve kişi başı park alanını açık verilerle ölçen bir Web CBS projesidir.</span><span class="en">GreenAccess is a Web GIS project that measures access to public parks and park area per resident in Abbasağa and its four neighbouring quarters, using open data.</span></p>
+      <div class="butonlar">
+        <a class="btn sun harita-link" href="harita.html"><span class="tr">Etkileşimli haritayı aç</span><span class="en">Open the interactive map</span> →</a>
+        <a class="btn line" href="#sonuclar"><span class="tr">Sonuçlara git</span><span class="en">See the results</span></a>
+      </div>
+      <div class="rakamlar">
+        <div class="rakam"><b>%77</b><span class="tr">yerleşim alanı bir parka 300 m'den kısa yürüme mesafesinde</span><span class="en">of the residential area is within a 300 m walk of a park</span></div>
+        <div class="rakam"><b>3 / 5</b><span class="tr">mahallede kişi başı park alanı 2 m²'nin altında (standart 10 m²)</span><span class="en">quarters have under 2 m² of park per person (standard: 10 m²)</span></div>
+        <div class="rakam"><b>%79</b><span class="tr">kamusal park alanı tek bir parkta: Yıldız Parkı</span><span class="en">of all public park area is a single park: Yıldız Parkı</span></div>
+      </div>
+    </div>
+    <figure>
+      <img src="img/hero.jpg" alt="Yol ağı üzerinden en yakın kamusal parka yürüme mesafesi haritası" width="1500" height="1143">
+      <figcaption><span class="tr">Yol ağı üzerinden en yakın parka yürüme mesafesi – 50 m altıgen hücreler (QGIS)</span><span class="en">Walking distance to the nearest public park on the street network – 50 m hexagons (QGIS)</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ PROJE ============ -->
+<style>
+  .hedefler { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 2px solid var(--ink); }
+  .hedef { padding: 18px 18px 20px 0; border-bottom: 1px solid var(--line); }
+  .hedef h3 { font-size: 17.5px; margin-bottom: 6px; }
+  .hedef p { color: var(--muted); font-size: 15px; margin: 0; }
+  .sorular { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 40px; }
+  .soru { background: var(--forest); color: #fff; border-radius: 14px; padding: 24px 26px; }
+  .soru b { color: var(--sun); font-family: var(--head); font-size: 22px; display: block; margin-bottom: 6px; }
+  .soru p { color: #d6e6d9; margin: 0; }
+  @media (max-width: 860px) { .hedefler, .sorular { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<section id="proje">
+  <div class="wrap">
+    <h2><span class="tr">Proje ve amaç</span><span class="en">Project and purpose</span></h2>
+    <p class="lead"><span class="tr">Beşiktaş, İstanbul'un en yoğun ilçelerinden biri. Proje, seçilen mahallelerdeki park ve yeşil alanların nerede olduğunu, ne kadar büyük olduklarını ve sakinlerin bu alanlara gerçekte ne kadar yürüdüğünü ortaya koyuyor.</span><span class="en">Beşiktaş is one of Istanbul's densest districts. The project shows where the parks and green areas of the selected quarters are, how large they are, and how far residents actually walk to reach them.</span></p>
+    <div class="hedefler" id="hedefler"></div>
+    <div class="sorular">
+      <div class="soru"><b><span class="tr">Erişilebilirlik</span><span class="en">Accessibility</span></b><p><span class="tr">Sakinler 300 m ve 500 m içinde bir kamusal parka ulaşabiliyor mu? Kuş uçuşu ve gerçek yürüme mesafesi arasındaki fark ne?</span><span class="en">Can residents reach a public park within 300 m and 500 m? How different are straight-line and real walking distance?</span></p></div>
+      <div class="soru"><b><span class="tr">Yeterlilik</span><span class="en">Adequacy</span></b><p><span class="tr">Mahalle başına kişi başı park alanı, Mekânsal Planlar Yapım Yönetmeliği'ndeki 10 m²/kişi standardını karşılıyor mu?</span><span class="en">Does park area per resident in each quarter meet the 10 m²/person standard of Türkiye's Spatial Plans Regulation?</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ÇALIŞMA ALANI ============ -->
+<section id="alan" class="alt">
+  <div class="wrap grid2">
+    <div>
+      <h2><span class="tr">Çalışma alanı</span><span class="en">Study area</span></h2>
+      <p class="lead" style="margin-bottom:22px"><span class="tr">Abbasağa Mahallesi ve OSM'de onunla sınır paylaşan dört mahalle: Türkali, Cihannüma, Dikilitaş ve Yıldız. Komşu mahalleler keyfi değil, sınır komşuluğuna göre seçildi.</span><span class="en">Abbasağa and the four quarters that share a boundary with it in OSM: Türkali, Cihannüma, Dikilitaş and Yıldız. The neighbours were chosen by adjacency, not at random.</span></p>
+      <table class="stack">
+        <thead><tr><th><span class="tr">Mahalle</span><span class="en">Quarter</span></th><th class="n"><span class="tr">Alan (ha)</span><span class="en">Area (ha)</span></th><th class="n"><span class="tr">Nüfus 2025</span><span class="en">Population 2025</span></th><th class="n"><span class="tr">Yoğunluk (kişi/ha)</span><span class="en">Density (pers./ha)</span></th></tr></thead>
+        <tbody id="alanTablo"></tbody>
+      </table>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:10px"><span class="tr">Nüfus: TÜİK ADNKS, 31.12.2025. Alanlar QGIS'te TUREF/TM30 (EPSG:5254) ile hesaplandı.</span><span class="en">Population: TÜİK ADNKS, 31.12.2025. Areas computed in QGIS with TUREF/TM30 (EPSG:5254).</span></p>
+    </div>
+    <figure>
+      <img class="shot" src="img/alan.jpg" alt="Çalışma alanındaki beş mahalle – web harita görünümü" width="870" height="680">
+      <figcaption><span class="tr">Çalışma alanındaki beş mahalle (OpenStreetMap altlığı üzerinde, web haritadan)</span><span class="en">The five quarters of the study area (on OpenStreetMap, from the web map)</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ VERİ VE YÖNTEM ============ -->
+<style>
+  .adimlar { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; counter-reset: a; }
+  .adim { border-top: 4px solid var(--leaf); padding-top: 14px; }
+  .adim small { color: var(--leaf); font-weight: 700; font-size: 13px; }
+  .adim h3 { font-size: 18px; margin: 4px 0 6px; }
+  .adim p { font-size: 14.5px; color: var(--muted); margin: 0; }
+  .kod { position: relative; }
+  .kod pre { background: #0f1c14; color: #d7ead9; border-radius: 12px; padding: 18px 20px; font-size: 13px; line-height: 1.55; margin: 0; }
+  .kod button { position: absolute; top: 10px; right: 10px; background: var(--sun); color: #1a1a0f; border: 0; border-radius: 8px; min-height: 36px; padding: 0 14px; font-weight: 600; cursor: pointer; }
+  .sayilar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 18px 0 0; }
+  .sayilar div { background: var(--bg2); border-radius: 12px; padding: 14px; }
+  .sayilar b { display: block; font-family: var(--head); font-size: 26px; }
+  .sayilar span { font-size: 13.5px; color: var(--muted); }
+  .kararlar { display: grid; gap: 14px; }
+  @media (max-width: 860px) { .adimlar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .sayilar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+</style>
+<section id="yontem">
+  <div class="wrap">
+    <h2><span class="tr">Veri ve yöntem</span><span class="en">Data and method</span></h2>
+    <p class="lead"><span class="tr">Önce veriler elde edildi, sonra QGIS analizleri yapıldı, en son Web CBS kuruldu. Her aşama bir sonrakine geçmeden kontrol edildi. Yalnızca ücretsiz yazılım ve açık veri kullanıldı.</span><span class="en">Data first, then QGIS analysis, then the Web GIS. Each stage was checked before moving on. Only free software and open data were used.</span></p>
+    <div class="adimlar" id="adimlar"></div>
+
+    <div class="grid2" style="margin-top:56px">
+      <div>
+        <h3><span class="tr">Overpass Turbo sorgusu (yeşil alanlar)</span><span class="en">Overpass Turbo query (green areas)</span></h3>
+        <p style="color:var(--muted);font-size:15px;margin:6px 0 14px"><span class="tr">Kenar etkisini önlemek için çalışma alanının çevresinde 600 m pay bırakıldı: sınırın hemen dışındaki bir park da içerideki insanlara hizmet eder.</span><span class="en">A 600 m margin around the study area avoids the edge effect: a park just outside the boundary still serves the people inside.</span></p>
+        <div class="kod">
+          <button type="button" id="kopyala"><span class="tr">Kopyala</span><span class="en">Copy</span></button>
+<pre id="sorgu">[out:json][timeout:120][bbox:41.0356,28.9916,41.0665,29.0328];
+(
+  nwr["leisure"~"^(park|garden|playground|nature_reserve|recreation_ground|dog_park)$"];
+  nwr["landuse"~"^(grass|recreation_ground|village_green|forest|meadow|cemetery)$"];
+  nwr["natural"~"^(wood|scrub|grassland|heath)$"];
+);
+(._;>;);
+out body;</pre>
+        </div>
+        <div class="sayilar">
+          <div><b>23</b><span class="tr">mahalle sınırı</span><span class="en">quarter boundaries</span></div>
+          <div><b>329</b><span class="tr">yeşil alan objesi</span><span class="en">green-area features</span></div>
+          <div><b>6.267</b><span class="tr">bina</span><span class="en">buildings</span></div>
+          <div><b>2.937</b><span class="tr">yol parçası</span><span class="en">road segments</span></div>
+        </div>
+      </div>
+      <figure>
+        <img class="shot" src="img/overpass.jpg" alt="Overpass Turbo arayüzü" width="800" height="609">
+        <figcaption><span class="tr">Overpass Turbo: Beşiktaş'ın 23 mahalle sınırını getiren sorgu ve sonucu</span><span class="en">Overpass Turbo: the query returning the 23 quarter boundaries of Beşiktaş</span></figcaption>
+      </figure>
+    </div>
+
+    <div class="grid2" style="margin-top:56px">
+      <figure>
+        <img class="shot" src="img/osm_eksik.jpg" alt="Abbasağa'da OSM bina verisinin eksikliği" width="800" height="600">
+        <figcaption><span class="tr">Abbasağa'da OSM'de çizilmiş binalar (mavi): mahallenin büyük kısmı boş</span><span class="en">Buildings mapped in OSM in Abbasağa (blue): most of the quarter is empty</span></figcaption>
+      </figure>
+      <div>
+        <h3><span class="tr">Veri doğruluğu kontrolü</span><span class="en">Data quality check</span></h3>
+        <p style="color:var(--muted);margin:6px 0 16px"><span class="tr">OSM gönüllülerce üretilir, bu yüzden analizden önce eksiklik kontrol edildi. Parklar ve yollar güvenilirdi; bina verisi ise belirgin biçimde eksikti.</span><span class="en">OSM is crowdsourced, so completeness was checked before analysis. Parks and roads were reliable; buildings were clearly incomplete.</span></p>
+        <table class="stack">
+          <thead><tr><th><span class="tr">Mahalle</span><span class="en">Quarter</span></th><th class="n"><span class="tr">OSM bina</span><span class="en">OSM bldgs</span></th><th class="n"><span class="tr">Bina/ha</span><span class="en">Bldgs/ha</span></th><th class="n"><span class="tr">Kişi/ha</span><span class="en">Pers./ha</span></th></tr></thead>
+          <tbody id="kaliteTablo"></tbody>
+        </table>
+        <div class="kararlar" style="margin-top:18px">
+          <div class="note warn"><b><span class="tr">Karar 1 – Yerleşim gridi.</span><span class="en">Decision 1 – residential grid.</span></b> <span class="tr">Erişilebilirlik yalnızca eksik binalarla hesaplanmadı; alan 848 adet 50 m'lik altıgen hücreye bölündü.</span><span class="en">Access was not computed only for the incomplete buildings; the area was split into 848 hexagonal 50 m cells.</span></div>
+          <div class="note warn"><b><span class="tr">Karar 2 – Kısıtlı erişim.</span><span class="en">Decision 2 – restricted access.</span></b> <span class="tr">Dolmabahçe, Yıldız Sarayı ve Ihlamur Kasrı bahçeleri biletli/saatli olduğu için kamusal park sayılmadı.</span><span class="en">Dolmabahçe, Yıldız Palace and Ihlamur Pavilion gardens are ticketed or time-limited, so they were not counted as public parks.</span></div>
+        </div>
+      </div>
+    </div>
+
+    <figure style="margin-top:56px">
+      <img class="shot" src="img/qgis.jpg" alt="QGIS 3.44'te GreenAccess projesi" width="1456" height="780">
+      <figcaption><span class="tr">QGIS 3.44: analiz betiği Python konsolunda çalıştırıldı; katmanlar stillendirilip proje olarak kaydedildi.</span><span class="en">QGIS 3.44: the analysis script run in the Python console; layers styled and saved as a project.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ ANALİZLER (harita galerisi) ============ -->
+<style>
+  .sekmeler { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 20px; padding-bottom: 4px; }
+  .sekmeler button { flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--bg); color: var(--ink); font: 600 14.5px Inter, sans-serif; cursor: pointer; }
+  .sekmeler button[aria-selected=true] { background: var(--forest); border-color: var(--forest); color: #fff; }
+  .galeri { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 36px; align-items: start; }
+  .galeri .metin h3 { font-size: 24px; margin-bottom: 10px; }
+  .galeri .metin p { color: var(--muted); }
+  .galeri .buyuk { font-family: var(--head); font-size: 44px; font-weight: 700; line-height: 1; margin: 18px 0 4px; }
+  @media (max-width: 860px) { .galeri { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<section id="analizler" class="alt">
+  <div class="wrap">
+    <h2><span class="tr">Analizler</span><span class="en">Analyses</span></h2>
+    <p class="lead"><span class="tr">Tüm analizler tek bir PyQGIS betiğiyle QGIS'te yapıldı ve lejant, ölçek çubuğu, kuzey oku olan harita düzenleri olarak dışa aktarıldı.</span><span class="en">All analyses were run in QGIS with one PyQGIS script and exported as print layouts with legend, scale bar and north arrow.</span></p>
+    <div class="sekmeler" role="tablist" id="sekmeler"></div>
+    <div class="galeri">
+      <figure><a id="galeriLink" href="img/map1_full.jpg"><img class="shot" id="galeriImg" src="img/map1.jpg" alt="" width="1400" height="1255"></a></figure>
+      <div class="metin" id="galeriMetin"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SONUÇLAR ============ -->
+<style>
+  .grafik { margin-top: 10px; }
+  .grafik h3 { margin-bottom: 4px; }
+  .grafik .acik { color: var(--muted); font-size: 14.5px; margin-bottom: 14px; }
+  .lej { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+  .lej i { width: 13px; height: 13px; border-radius: 3px; display: inline-block; vertical-align: -2px; margin-right: 6px; }
+  .satir { display: grid; grid-template-columns: 104px minmax(0, 1fr) 64px; gap: 12px; align-items: center; margin: 9px 0; font-size: 15px; }
+  .satir .say { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .yig { display: flex; gap: 2px; height: 22px; }
+  .yig div { height: 100%; }
+  .yig div:first-child { border-radius: 4px 0 0 4px; } .yig div:last-child { border-radius: 0 4px 4px 0; } .yig div:only-child { border-radius: 4px; }
+  .cub { position: relative; height: 22px; }
+  .cub > div { position: absolute; left: 0; top: 0; bottom: 0; background: var(--leaf); border-radius: 0 4px 4px 0; }
+  .cub .ref { position: absolute; top: -5px; bottom: -5px; border-left: 2px dashed var(--ink); background: none; border-radius: 0; }
+  .cub .kir { position: absolute; right: 0; top: 0; bottom: 0; width: 10px; background: repeating-linear-gradient(135deg, var(--bg) 0 2px, transparent 2px 5px); }
+  .eksen { display: grid; grid-template-columns: 104px minmax(0, 1fr) 64px; gap: 12px; font-size: 12.5px; color: var(--muted); }
+  .eksen div { position: relative; height: 16px; }
+  .eksen span { position: absolute; transform: translateX(-50%); }
+  .anahtar { display: inline-flex; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+  .anahtar button { min-height: 40px; padding: 0 16px; border: 0; background: transparent; color: var(--ink); font: 600 14px Inter, sans-serif; cursor: pointer; }
+  .anahtar button[aria-pressed=true] { background: var(--forest); color: #fff; }
+  .bulgular { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; margin-top: 54px; }
+  .bulgu { border-top: 2px solid var(--ink); padding-top: 14px; }
+  .bulgu h3 { font-size: 19px; margin-bottom: 8px; }
+  .bulgu p { color: var(--muted); margin: 0; font-size: 15.5px; }
+  .ipucu { position: fixed; z-index: 100; pointer-events: none; background: #12351f; color: #fff; padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.45; max-width: 260px; box-shadow: 0 6px 18px rgba(0,0,0,.25); }
+  @media (max-width: 860px) { .bulgular { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<section id="sonuclar">
+  <div class="wrap">
+    <h2><span class="tr">Sonuçlar</span><span class="en">Results</span></h2>
+    <p class="lead"><span class="tr">Kuş uçuşu tampon analizi neredeyse kusursuz bir erişim gösteriyor; gerçek yürüme mesafesi ve kişi başı alan ise başka bir tablo çiziyor.</span><span class="en">A straight-line buffer suggests almost perfect access; real walking distance and area per person tell a different story.</span></p>
+
+    <div class="grid2">
+      <div class="grafik">
+        <h3><span class="tr">Kuş uçuşu ve yürüme mesafesi</span><span class="en">Straight line vs. walking distance</span></h3>
+        <p class="acik"><span class="tr">848 yerleşim hücresinin en yakın kamusal parka mesafeye göre dağılımı</span><span class="en">Distribution of 848 residential cells by distance to the nearest public park</span></p>
+        <div class="lej" id="lej1"></div>
+        <div id="grafKarsi"></div>
+        <p class="acik" style="margin-top:14px"><span class="tr">Hücrelerin %19,9'u gerçek yürüme yolları kullanılınca en az bir sınıf düşüyor. Ortanca dolaşma oranı 1,53: sakinler ortalama 124 m yerine 215 m yürüyor.</span><span class="en">19.9% of cells drop at least one class when real walking routes are used. Median detour ratio 1.53: residents walk 215 m on average instead of 124 m.</span></p>
+      </div>
+      <div class="grafik">
+        <h3><span class="tr">Mahallelere göre erişim</span><span class="en">Access by quarter</span></h3>
+        <div class="anahtar" role="group" aria-label="Mesafe ölçütü">
+          <button type="button" data-o="ag" aria-pressed="true"><span class="tr">Yürüme (yol ağı)</span><span class="en">Walking (network)</span></button>
+          <button type="button" data-o="kus" aria-pressed="false"><span class="tr">Kuş uçuşu</span><span class="en">Straight line</span></button>
+        </div>
+        <div class="lej" id="lej2"></div>
+        <div id="grafMahalle"></div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:56px">
+      <div class="grafik">
+        <h3><span class="tr">Kişi başı kamusal park alanı (m²)</span><span class="en">Public park area per person (m²)</span></h3>
+        <p class="acik"><span class="tr">Mahalle sınırı içindeki park alanı ÷ TÜİK 2025 nüfusu. Kesikli çizgi: 10 m²/kişi standardı. 20 m² üzeri çubuklar kesildi (taralı uç).</span><span class="en">Park area inside the quarter boundary ÷ TÜİK 2025 population. Dashed line: 10 m²/person standard. Bars above 20 m² are cut (hatched end).</span></p>
+        <div id="grafKisi"></div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:12px"><span class="tr">Mahalle karşılaştırma tablosu</span><span class="en">Quarter comparison table</span></h3>
+        <div class="scroll">
+          <table id="ozetTablo" style="min-width:560px"></table>
+        </div>
+        <p style="font-size:13.5px;color:var(--muted);margin-top:10px"><span class="tr">WHO göstergesi: ≥0,5 ha kamusal parka 300 m kuş uçuşu mesafe (WHO Avrupa, 2016).</span><span class="en">WHO indicator: within 300 m straight-line distance of a public park ≥0.5 ha (WHO Europe, 2016).</span></p>
+      </div>
+    </div>
+
+    <div class="bulgular" id="bulgular"></div>
+  </div>
+</section>
+
+<!-- ============ WEB HARİTA ============ -->
+<style>
+  .webharita { background: var(--forest); color: #fff; }
+  .webharita .wrap { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 44px; align-items: center; }
+  .webharita h2 { color: #fff; }
+  .webharita ul { padding-left: 20px; color: #d6e6d9; margin: 16px 0 26px; }
+  .webharita li { margin-bottom: 7px; }
+  .webharita li b { color: #fff; }
+  .webharita img { border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,.35); }
+  @media (max-width: 860px) { .webharita .wrap { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<section class="webharita" id="harita">
+  <div class="wrap">
+    <a class="harita-link" href="harita.html"><img src="img/web.jpg" alt="GreenAccess etkileşimli web haritası" width="1456" height="680"></a>
+    <div>
+      <h2><span class="tr">Etkileşimli web harita</span><span class="en">Interactive web map</span></h2>
+      <ul id="ozellikler"></ul>
+      <a class="btn sun harita-link" href="harita.html"><span class="tr">Haritayı aç</span><span class="en">Open the map</span> →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SINIRLILIKLAR ============ -->
+<section id="sinirlar" class="alt">
+  <div class="wrap grid2">
+    <div>
+      <h2 style="font-size:32px"><span class="tr">Sınırlılıklar</span><span class="en">Limitations</span></h2>
+      <ul id="sinirliliklar" style="padding-left:20px;color:var(--muted);margin-top:16px"></ul>
+    </div>
+    <div>
+      <h2 style="font-size:32px"><span class="tr">Gelecek çalışmalar</span><span class="en">Future work</span></h2>
+      <ul id="gelecek" style="padding-left:20px;color:var(--muted);margin-top:16px"></ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EKİP + KAYNAKLAR + İNDİRMELER ============ -->
+<style>
+  .ekip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 20px 0 10px; }
+  .kisi { border: 1.5px solid var(--line); border-radius: 14px; padding: 18px 20px; display: flex; gap: 14px; align-items: center; }
+  .kisi .bas { width: 46px; height: 46px; border-radius: 50%; background: var(--forest); color: var(--sun); display: grid; place-items: center; font-family: var(--head); font-weight: 700; flex: none; }
+  .kisi b { display: block; font-size: 17px; }
+  .kisi span { color: var(--muted); font-size: 14px; }
+  .indir { display: grid; gap: 8px; margin-top: 14px; }
+  .indir a { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; text-decoration: none; min-height: 44px; align-items: center; }
+  .indir a:hover { border-color: var(--leaf); }
+  .indir small { color: var(--muted); flex: none; }
+  ol.kaynak { padding-left: 20px; font-size: 14.5px; color: var(--muted); }
+  ol.kaynak li { margin-bottom: 8px; }
+  footer.alt-bilgi { background: var(--forest); color: #b9d8bf; font-size: 13.5px; padding: 26px 0; }
+  footer.alt-bilgi .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  @media (max-width: 600px) { .ekip { grid-template-columns: minmax(0, 1fr); } }
+</style>
+<section id="ekip">
+  <div class="wrap grid2">
+    <div>
+      <h2><span class="tr">Ekip</span><span class="en">Team</span></h2>
+      <div class="ekip">
+        <div class="kisi"><div class="bas">AG</div><div><b>Abdullah Enes GÖZEN</b><span>22046069</span></div></div>
+        <div class="kisi"><div class="bas">EK</div><div><b>Elif KARA</b><span>21046052</span></div></div>
+      </div>
+      <p style="color:var(--muted);font-size:15px"><span class="tr">Web CBS ve Kartografya dersi dönem projesi · Aralık 2026</span><span class="en">Web GIS and Cartography course · Term project · December 2026</span></p>
+      <h3 style="margin-top:34px"><span class="tr">İndirmeler</span><span class="en">Downloads</span></h3>
+      <div class="indir" id="indir"></div>
+    </div>
+    <div>
+      <h2><span class="tr">Kaynaklar</span><span class="en">References</span></h2>
+      <ol class="kaynak" style="margin-top:20px">
+        <li>WHO Regional Office for Europe (2016). <i>Urban green spaces and health: A review of evidence.</i> Copenhagen.</li>
+        <li>Annerstedt van den Bosch, M. et al. (2016). Development of an urban green space indicator and the public health rationale. <i>Scandinavian Journal of Public Health</i>, 44(2), 159–167.</li>
+        <li>Çevre ve Şehircilik Bakanlığı (2014). <i>Mekânsal Planlar Yapım Yönetmeliği.</i> Resmî Gazete, 14.06.2014, No. 29030.</li>
+        <li>TÜİK (2026). <i>Adrese Dayalı Nüfus Kayıt Sistemi 2025</i> – mahalle nüfusları.</li>
+        <li>OpenStreetMap katkıcıları / contributors (2026). Overpass API / Overpass Turbo, 11.12.2026. ODbL.</li>
+        <li>İstanbul Ansiklopedisi (R. E. Koçu). "Abbasağa Mezarlığı".</li>
+        <li>QGIS Development Team (2026). <i>QGIS 3.44.</i> OSGeo · Leaflet 1.9.4 (V. Agafonkin).</li>
+      </ol>
+    </div>
+  </div>
+</section>
+<footer class="alt-bilgi">
+  <div class="wrap">
+    <span>GreenAccess · Abdullah Enes GÖZEN &amp; Elif KARA</span>
+    <span><span class="tr">Veri</span><span class="en">Data</span> © OpenStreetMap (ODbL) · TÜİK · QGIS · Leaflet</span>
+  </div>
+</footer>
+
+<div class="ipucu" id="ipucu" role="tooltip" hidden></div>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;const h=c.closest('table').rows[0].cells[i];c.dataset.l=h?h.innerText:''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="data/ozet.js"></script>
+<script src="js/site.js"></script>
+</body>
+</html>
